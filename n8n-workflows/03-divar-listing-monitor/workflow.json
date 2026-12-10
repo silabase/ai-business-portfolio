@@ -1,0 +1,140 @@
+{
+  "name": "Divar Listing Monitor & Telegram Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -416,
+        464
+      ],
+      "id": "bf3cf81aa5024b62b77f78cd4599eff2",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://divar.ir/s/tehran/buy-apartment/niavaran?bbox=51.4035912%2C35.7856789%2C51.4968529%2C35.8276329&districts=48%2C56%2C61&map_bbox=51.40359115600586%2C35.78567886352539%2C51.49685287475586%2C35.827632904052734&map_place_hash=1%7C42%2C48%2C56%2C61%7Capartment-sell&price=10000000000-50000000000",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -144,
+        464
+      ],
+      "id": "069784ef45364f9ca0122532d4fd2d87",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ========== تنظیمات قابل تغییر (اینجا را تغییر دهید) ==========\nconst MAX_PRICE = 100000000000;      // حداکثر قیمت به تومان (۱ میلیارد). برای حذف فیلتر قیمت، یک عدد خیلی بزرگ مثل 999999999999 بگذارید.\nconst MIN_PRICE = 10000000000;               // حداقل قیمت به تومان (۰ یعنی هیچ حداقلی). عدد دلخواه مثل 500000000 برای ۵۰۰ میلیون.\nconst START_INDEX = 11;            // از چندمین آگهی شروع شود (۰ = اولین آگهی). ۱۱ یعنی از دوازدهمین آگهی شروع کن.\nconst MAX_RESULTS = 20;            // حداکثر تعداد آگهی برای ارسال (مثلاً ۲۰). اگر می‌خواهید همه بروند، عددی بزرگ مثل ۹۹۹ بگذارید.\n// =================================================================\n\nconst data = $input.first().json;\nconst allPosts = data.allPosts || [];\nconst results = [];\n\nfunction toEnglishNumbers(str) {\n  if (!str) return str;\n  const persian = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];\n  const english = ['0','1','2','3','4','5','6','7','8','9'];\n  let result = str;\n  for (let i = 0; i < persian.length; i++) {\n    result = result.replace(new RegExp(persian[i], 'g'), english[i]);\n  }\n  return result;\n}\n\nfunction extractPriceNumber(priceText) {\n  if (!priceText || priceText === 'نامشخص') return null;\n  const cleaned = toEnglishNumbers(priceText);\n  const match = cleaned.match(/\\d+/g);\n  if (!match) return null;\n  return parseInt(match.join(''), 10);\n}\n\nlet sentCount = 0;\nfor (let i = START_INDEX; i < allPosts.length && sentCount < MAX_RESULTS; i++) {\n  const ad = allPosts[i];\n  const priceNum = extractPriceNumber(ad.price);\n  \n  // شرط قیمت: بین حداقل و حداکثر\n  if (priceNum !== null && priceNum >= MIN_PRICE && priceNum <= MAX_PRICE) {\n    results.push({\n      json: {\n        telegram_message: `🏠 ${ad.title}\\n💰 قیمت: ${ad.price}\\n🏢 ${ad.agency || 'آگهی‌دهنده'}\\n🔗 ${ad.link}`\n      }\n    });\n    sentCount++;\n  }\n}\n\nif (results.length === 0) {\n  results.push({\n    json: {\n      telegram_message: `⚠️ از ${allPosts.length} آگهی یافت شده، هیچ آگهی با شرایط تعیین شده (قیمت بین ${MIN_PRICE.toLocaleString('fa-IR')} تا ${MAX_PRICE.toLocaleString('fa-IR')} تومان و از رتبه ${START_INDEX+1} به بعد) یافت نشد.`\n    }\n  });\n}\n\nreturn results;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        464
+      ],
+      "id": "a0b625e3968048649f38b82c923ecae6",
+      "name": "Filter and Format Listings",
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{$json[\"telegram_message\"]}}",
+        "replyMarkup": "=none",
+        "forceReply": {},
+        "replyKeyboardOptions": {},
+        "replyKeyboardRemove": {},
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        464
+      ],
+      "id": "6f4f43c76d9049fca257fff47f5d104d",
+      "name": "Send Listing Alerts",
+      "webhookId": "f1b56f1d-25c5-49df-8d06-c72ffe523377"
+    },
+    {
+      "parameters": {
+        "jsCode": "const html = $input.first().json.data;\n\nfunction getPreloadedState(html) {\n  const regex = /window\\.__PRELOADED_STATE__\\s*=\\s*({[\\s\\S]*?});\\s*<\\/script>/;\n  const match = regex.exec(html);\n  if (!match) return null;\n  try {\n    let jsonStr = match[1];\n    jsonStr = jsonStr.replace(/\\\\\\//g, '/');\n    return JSON.parse(jsonStr);\n  } catch(e) { return null; }\n}\n\nfunction extractPosts(state) {\n  const posts = [];\n  if (!state?.nb?.listWidgets) return posts;\n  for (const widget of state.nb.listWidgets) {\n    if (widget.type === 'WIDGET' && widget.data?.dto?.widget_type === 'POST_ROW') {\n      const post = widget.data.dto.data;\n      if (post?.title) {\n        posts.push({\n          title: post.title,\n          price: post.middle_description_text || 'نامشخص',\n          agency: post.bottom_description_text || '',\n          link: post.token ? `https://divar.ir/v/${post.token}` : '',\n        });\n      }\n    }\n  }\n  return posts;\n}\n\nconst posts = extractPosts(getPreloadedState(html));\n\n// بسته‌بندی همه آگهی‌ها در یک آیتم با کلید allPosts\nreturn [{\n  json: {\n    allPosts: posts.map((p, idx) => ({\n      title: p.title,\n      price: p.price,\n      agency: p.agency,\n      link: p.link,\n      index: idx\n    }))\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        80,
+        464
+      ],
+      "id": "424bcfbfac494e8f81ad84ec1f1473d9",
+      "name": "Extract Listings from Divar Page"
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "extract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
