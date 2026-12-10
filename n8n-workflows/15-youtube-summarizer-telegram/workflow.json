@@ -1,0 +1,321 @@
+{
+  "name": "YouTube Video Summarizer Bot for Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "62e20c54-6ec0-4117-829c-0200a0dcbc94",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1264,
+        192
+      ],
+      "webhookId": "youtube-summarizer-webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract message text and chat ID\nconst message = $input.item.json.message;\nconst text = message?.text || '';\nconst chatId = message?.chat?.id;\nconst messageId = message?.message_id;\n\n// Check if message contains a YouTube URL\nconst youtubeRegex = /(?:https?:\\/\\/)?(?:www\\.)?(?:youtube\\.com\\/watch\\?v=|youtu\\.be\\/|youtube\\.com\\/embed\\/|youtube\\.com\\/v\\/)([a-zA-Z0-9_-]{11})/;\nconst match = text.match(youtubeRegex);\n\nif (!match) {\n  throw new Error('NO_YOUTUBE_URL');\n}\n\nconst videoId = match[1];\n\nreturn {\n  videoId,\n  chatId,\n  messageId,\n  originalText: text,\n  videoUrl: `https://www.youtube.com/watch?v=${videoId}`\n};"
+      },
+      "id": "35ef0c85-07d1-445b-b787-97a2e7656cb4",
+      "name": "Extract Video ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1040,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-video-id",
+              "leftValue": "={{ $json.videoId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "604a2276-04d8-4c2f-a3a1-9a292e27e499",
+      "name": "Valid YouTube URL?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -816,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Extract Video ID').item.json.chatId }}",
+        "text": "❌ لطفاً یک لینک معتبر یوتیوب ارسال کنید.\n\nمثال:\nhttps://www.youtube.com/watch?v=XXXXXXXXXXX",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "56e335c3-071e-47af-9c23-73db0b612b9e",
+      "name": "Send Invalid URL Message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -608,
+        416
+      ],
+      "webhookId": "42f3e507-23db-4b53-9f2a-8173486517ef"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Extract Video ID').item.json.chatId }}",
+        "text": "⏳ در حال پردازش ویدیو...\n\n🔍 در حال دریافت متن ویدیو هستم، لطفاً چند لحظه صبر کنید.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "15ad0cb6-be9b-480a-9752-9a820cccdd52",
+      "name": "Send Processing Message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -592,
+        192
+      ],
+      "webhookId": "02f42139-31b6-497d-af81-971d0190ebbc"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.supadata.ai/v1/youtube/transcript?videoId={{ $('Extract Video ID').item.json.videoId }}&lang=en",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "REPLACE_WITH_SUPADATA_API_KEY"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "0f5c7cc7-f73a-4aac-bd5f-f5e965c7ce39",
+      "name": "Get YouTube Transcript",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -384,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Process transcript response from supadata.ai\nconst response = $input.item.json;\n\n// Check for errors\nif (response.error || !response.content) {\n  // Try to fallback with different approach\n  throw new Error('TRANSCRIPT_NOT_AVAILABLE');\n}\n\nlet transcriptText = '';\n\n// supadata.ai returns content as array of segments or as string\nif (typeof response.content === 'string') {\n  transcriptText = response.content;\n} else if (Array.isArray(response.content)) {\n  // Each segment has text, start, duration\n  transcriptText = response.content\n    .map(segment => segment.text)\n    .join(' ')\n    .replace(/\\[.*?\\]/g, '') // Remove [Music], [Applause] etc\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nif (!transcriptText || transcriptText.length < 50) {\n  throw new Error('TRANSCRIPT_TOO_SHORT');\n}\n\n// Limit transcript to ~12000 chars to stay within OpenAI token limits\nconst maxLength = 12000;\nconst truncated = transcriptText.length > maxLength;\nconst finalText = transcriptText.substring(0, maxLength);\n\nreturn {\n  transcript: finalText,\n  truncated,\n  originalLength: transcriptText.length,\n  videoId: $('Extract Video ID').item.json.videoId,\n  chatId: $('Extract Video ID').item.json.chatId,\n  videoUrl: $('Extract Video ID').item.json.videoUrl\n};"
+      },
+      "id": "65fa7d8b-f9cc-4e40-9069-2ddb6e0f08e6",
+      "name": "Process Transcript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "تو یک دستیار هوشمند فارسی‌زبان هستی که در خلاصه‌سازی و نکته‌برداری از ویدیوهای یوتیوب تخصص داری.\n\nوظیفه‌ات اینه که transcript ویدیو رو به زبان فارسی خلاصه کنی و نکات کلیدی رو استخراج کنی.\n\nخروجی باید با این فرمت باشه:\n\n📌 **خلاصه کلی:**\n[خلاصه 3-5 جمله‌ای از محتوای ویدیو]\n\n✅ **نکات کلیدی:**\n• نکته اول\n• نکته دوم\n• نکته سوم\n[و ادامه...]\n\n💡 **جمع‌بندی:**\n[یک پاراگراف کوتاه جمع‌بندی]\n\nقوانین:\n- همه چیز رو به فارسی روان و قابل فهم بنویس\n- نکات رو واضح و مختصر بیان کن\n- از اعداد و ارقام مهم استفاده کن\n- حداقل 5 نکته کلیدی استخراج کن",
+              "role": "system"
+            },
+            {
+              "content": "=لطفاً این transcript از ویدیوی یوتیوب رو به فارسی خلاصه کن و نکات کلیدی رو استخراج کن:\n\n---\n{{ $json.transcript }}\n---"
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 4000,
+          "temperature": 0.3
+        }
+      },
+      "id": "a763dc58-4093-4f8f-8828-329431ef3c53",
+      "name": "OpenAI Summarize in Farsi",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format final message for Telegram\nconst summary = $input.item.json.message?.content || $input.item.json.choices?.[0]?.message?.content || '';\nconst videoUrl = $('Process Transcript').item.json.videoUrl;\nconst truncated = $('Process Transcript').item.json.truncated;\nconst chatId = $('Process Transcript').item.json.chatId;\n\nlet message = `🎬 <b>خلاصه ویدیو یوتیوب</b>\\n`;\nmessage += `🔗 ${videoUrl}\\n\\n`;\nmessage += summary;\n\nif (truncated) {\n  message += `\\n\\n⚠️ <i>توجه: ویدیو طولانی بود و فقط بخشی از آن تحلیل شد.</i>`;\n}\n\nmessage += `\\n\\n━━━━━━━━━━━━━━━`;\nmessage += `\\n🤖 <i>تولید شده توسط ربات یوتیوب</i>`;\n\n// Telegram message limit is 4096 chars\nconst finalMessage = message.length > 4000 \n  ? message.substring(0, 3990) + '...'\n  : message;\n\nreturn {\n  chatId,\n  message: finalMessage\n};"
+      },
+      "id": "1b792b06-1351-4cb3-ab10-a8d6f6ed9e9a",
+      "name": "Format Telegram Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "b9e37855-fa11-47f5-94a9-6f49705616b9",
+      "name": "Send Summary to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        192
+      ],
+      "webhookId": "a6f734d9-2374-4235-873b-b20115b6f1d6"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Video ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Video ID": {
+      "main": [
+        [
+          {
+            "node": "Valid YouTube URL?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid YouTube URL?": {
+      "main": [
+        [
+          {
+            "node": "Send Processing Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Invalid URL Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Processing Message": {
+      "main": [
+        [
+          {
+            "node": "Get YouTube Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get YouTube Transcript": {
+      "main": [
+        [
+          {
+            "node": "Process Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Transcript": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Summarize in Farsi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Summarize in Farsi": {
+      "main": [
+        [
+          {
+            "node": "Format Telegram Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Telegram Message": {
+      "main": [
+        [
+          {
+            "node": "Send Summary to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": null,
+  "meta": null,
+  "id": null,
+  "tags": []
+}

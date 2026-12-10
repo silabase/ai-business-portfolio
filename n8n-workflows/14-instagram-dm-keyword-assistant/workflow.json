@@ -1,0 +1,340 @@
+{
+  "name": "Instagram DM Keyword Response Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "YOUR_WEBHOOK_PATH",
+        "options": {}
+      },
+      "id": "db786d75-7bc8-406d-a067-0f7f2a6f623c",
+      "name": "Instagram Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        288
+      ],
+      "webhookId": "d3d91966-8558-4183-ba3c-3fd34bbd4136"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.body.event_type }}",
+              "rightValue": "messaging",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "id": "4bdb6b37-9bd7-4ac0-aa57-adff226eda10"
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "89c7bbcd-fa16-44e7-aa3b-3b3e105bca74",
+      "name": "Check Event Type",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        240,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "user_id",
+              "name": "user_id",
+              "value": "={{ $json.body.data.sender.id }}",
+              "type": "string"
+            },
+            {
+              "id": "user_text",
+              "name": "user_text",
+              "value": "={{ $json.body.data.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "account_id",
+              "name": "account_id",
+              "value": "={{ $json.body.account_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "08e1985e-b3af-49e2-a74f-7de7faafaefd",
+      "name": "Extract DM Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "if (typeof $json.user_text !== 'string') {\n  return $json;\n}\nconst text = $json.user_text.trim();\nconst keywords = {\n  'مسیر': 'لینک فیلم رایگان مسیر کسب درآمد از ایجنت های هوش مصنوعی با n8n:\\nhttps://YOUR_DOMAIN.example/resource.mp4',\n  '1000': 'لینک فیلم رایگان مسیر کسب درآمد از ایجنت های هوش مصنوعی با n8n:\\nhttps://YOUR_DOMAIN.example/resource.mp4',\n  'پشتیبانی': 'برای دریافت پشتیبانی به آیدی زیر در تلگرام پیام بدین:\\nhttps://t.me/YOUR_SUPPORT_USERNAME'\n};\n\nif (keywords[text]) {\n  $json.response_message = keywords[text];\n  $json.keyword_found = true;\n} else {\n  $json.keyword_found = false;\n}\n\nreturn $json;\n      "
+      },
+      "id": "e6ae0c42-a2e9-4c0c-84f1-0d0ba1066f41",
+      "name": "Check Keyword",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        752,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.keyword_found }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b4089032-9c49-46b8-8268-da6fd5a4a627",
+      "name": "Keyword Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        944,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.sendbox.chat/api/v1/service/actions/send_message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Api-Key",
+              "value": "REPLACE_WITH_SEND_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "account_id",
+              "value": "={{ $json.account_id }}"
+            },
+            {
+              "name": "recipient_id",
+              "value": "={{ $json.user_id }}"
+            },
+            {
+              "name": "message",
+              "value": "={{ $json.response_message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9dbb99f6-b7ea-4323-9e9b-7c0abce1fed5",
+      "name": "Send Response",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1440,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const store = $getWorkflowStaticData('global');\n\nstore[$json.user_id] = {\n  account_id: $json.account_id,\n  user_id: $json.user_id,\n  response_message: $json.response_message,\n  created_at: Date.now(),\n};\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        272
+      ],
+      "id": "605d3ca4-0528-45c4-9f8c-a691ee13fd7c",
+      "name": "Save Conversation"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "user_id",
+              "name": "user_id",
+              "value": "={{ $json.body.data.from.id }}",
+              "type": "string"
+            },
+            {
+              "id": "user_text",
+              "name": "user_text",
+              "value": "={{ $json.body.data.text }}",
+              "type": "string"
+            },
+            {
+              "id": "account_id",
+              "name": "account_id",
+              "value": "={{ $json.body.account_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b857ed47-f17e-49e2-9558-a2d8dda2a557",
+      "name": "Extract DM Data1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        432
+      ]
+    }
+  ],
+  "pinData": {
+    "Extract Data": [
+      {
+        "json": {
+          "user_id": "6025291724200546",
+          "user_text": "مسیر",
+          "account_id": "019fa7b2-a477-717b-8b34-15d8f5bf97f5"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Check Event Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Event Type": {
+      "main": [
+        [
+          {
+            "node": "Extract DM Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract DM Data1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract DM Data": {
+      "main": [
+        [
+          {
+            "node": "Check Keyword",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Keyword": {
+      "main": [
+        [
+          {
+            "node": "Keyword Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keyword Found?": {
+      "main": [
+        [
+          {
+            "node": "Save Conversation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Send Response": {
+      "main": [
+        []
+      ]
+    },
+    "Save Conversation": {
+      "main": [
+        [
+          {
+            "node": "Send Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract DM Data1": {
+      "main": [
+        [
+          {
+            "node": "Check Keyword",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": null,
+  "meta": null,
+  "id": null,
+  "tags": []
+}

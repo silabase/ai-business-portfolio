@@ -1,0 +1,361 @@
+{
+  "name": "AI-Assisted Instagram Content Publisher",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "posts",
+        "operation": "create",
+        "content": "={{ $('Prepare Image Generation Request').item.json.caption }}",
+        "publishNow": true,
+        "tags": "=",
+        "selectedPlatforms": [
+          "instagram"
+        ],
+        "instagramAccounts": [
+          "6a4f5fca3ecd8aa34471c990"
+        ],
+        "mediaItems": {
+          "items": [
+            {
+              "url": "={{$json.imageUrl}}"
+            }
+          ]
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-late.late",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        -160
+      ],
+      "id": "8839139043f545ac80223ed4fa81cae2",
+      "name": "Create Instagram Post"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        -96
+      ],
+      "id": "e53e74c6edd748f6917d335b2e4ff2f0",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=بر اساس عنوان و توضیحاتی که می‌دهم، یک کپشن جذاب برای اینستاگرام بنویس و ۳ هشتگ مرتبط تولید کن.\nخروجی را دقیقاً به صورت JSON با کلیدهای زیر برگردان:\n{\n  \"title\": \"عنوان پیشنهادی برای پست (اختیاری)\",\n  \"caption\": \"متن کپشن\",\n  \"hashtags\": [\"هشتگ۱\", \"هشتگ۲\", \"هشتگ۳\"]\n}\n\nعنوان ایده: {{ $json['عنوان ایده'] }}\nتوضیح ایده: {{ $json['شرح ایده'] }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -320,
+        -96
+      ],
+      "id": "0831b1c2d2f14cf1ae3a057872d8d7da",
+      "name": "Draft Instagram Caption"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -336,
+        144
+      ],
+      "id": "3d0f7584cdf44b7db3e2e5269a9a6cf1",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_SHEET_ID",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_NAME",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_NAME",
+          "cachedResultUrl": ""
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "state",
+              "lookupValue": "free"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -544,
+        -96
+      ],
+      "id": "bf2d54442ec44fe78424ad8891ce39bd",
+      "name": "Read Social Content Queue"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. تمیز کردن خروجی ChatGPT\nconst outputText = $input.item.json.output;\nconst cleanText = outputText.replace(/```json\\s*/g, '').replace(/```\\s*/g, '').trim();\nlet parsed;\ntry {\n  parsed = JSON.parse(cleanText);\n} catch (e) {\n  throw new Error('خروجی ChatGPT JSON معتبر نیست: ' + cleanText);\n}\n\nconst title = parsed.title || '';\nconst caption = parsed.caption || '';\nconst hashtags = parsed.hashtags || [];\nconst fullCaption = caption + '\\n\\n' + hashtags.join(' ');\n\n// 2. دریافت عنوان از گوگل شیت\nconst ideaTitle = $('Read Social Content Queue').item.json['عنوان ایده'] || '';\n\n// 3. ساخت پرامپت برای تولید تصویر\nconst promptText = `با این عنوان : ${ideaTitle}\nبه این توضیحات : ${caption}\nبرایم یک کاور پست اینستاگرامی واقعی تولید کن و به فارسی تیتر جذاب و کوتاهی به فارسی بنویس ، توضیحات را بروی تصویر ننویس ، به صورت مربعی بده`;\n\n// پاکسازی کاراکترهای کنترل برای JSON معتبر\nconst cleanPrompt = promptText.replace(/\\n/g, ' ').replace(/\\r/g, '').replace(/\"/g, '\\\\\"');\n\n// 4. ساخت بدنه درخواست AvalAI\nconst requestPayload = {\n  model: \"gemini-3-pro-image\",\n  messages: [\n    {\n      role: \"user\",\n      content: cleanPrompt\n    }\n  ],\n  modalities: [\"image\", \"text\"],\n  extra_body: {\n    generationConfig: {\n      imageConfig: {\n        aspectRatio: \"1:1\"\n      }\n    }\n  }\n};\n\n// برگرداندن تمام فیلدهای قبلی + bodyString\nreturn {\n  json: {\n    title,\n    caption,\n    hashtags,\n    fullCaption,\n    originalOutput: outputText,\n    bodyString: JSON.stringify(requestPayload)  // <-- این جدید است\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -192
+      ],
+      "id": "64dce9c90e2a41e3be7a13a90be15b4e",
+      "name": "Prepare Image Generation Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.avalai.ir/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_ME"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "json",
+        "body": "={{ $('Prepare Image Generation Request').item.json.bodyString }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        144,
+        16
+      ],
+      "id": "fd655723c13242428a24ae15711f7512",
+      "name": "Generate Image via Avalai"
+    },
+    {
+      "parameters": {
+        "jsCode": "const dataUrl = $json.choices[0].message.images[0].image_url.url;\n\n// جدا کردن Base64\nconst base64 = dataUrl.split(',')[1];\n\n// ساخت Binary استاندارد n8n\nreturn {\n  json: {\n    fileName: `instagram_${Date.now()}.jpg`\n  },\n  binary: {\n    data: {\n      data: base64,\n      mimeType: \"image/jpeg\",\n      fileName: `instagram_${Date.now()}.jpg`\n    }\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        -192
+      ],
+      "id": "ab70a0f4c22240888217bbd62747c651",
+      "name": "Convert Generated Image to Binary"
+    },
+    {
+      "parameters": {
+        "path": "=/insta/{{$binary.data.fileName}}",
+        "binaryData": true
+      },
+      "type": "n8n-nodes-base.dropbox",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -48
+      ],
+      "id": "b23b9c5e993a4f0391c14484d5d4f264",
+      "name": "Upload Image to Dropbox"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.dropboxapi.com/2/sharing/create_shared_link_with_settings",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "dropboxApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {},
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "path",
+              "value": "={{$json.path_display}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        656,
+        -176
+      ],
+      "id": "4b91ba56893d4f2590ea762b36962fa9",
+      "name": "Create Shared Dropbox Link"
+    },
+    {
+      "parameters": {
+        "jsCode": "const url = $json.url;\n\n// تبدیل لینک Dropbox به لینک مستقیم\nconst directUrl = url\n  .replace(\"www.dropbox.com\", \"dl.dropboxusercontent.com\")\n  .replace(\"?dl=0\", \"\")\n  .replace(\"&dl=0\", \"\");\n\nreturn [{\n  json: {\n    imageUrl: directUrl\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "01936d3a1c0b407e85dc4d301226f683",
+      "name": "Format Instagram Media"
+    }
+  ],
+  "connections": {
+    "Create Shared Dropbox Link": {
+      "main": [
+        [
+          {
+            "node": "Format Instagram Media",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Draft Instagram Caption",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read Social Content Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Image to Dropbox": {
+      "main": [
+        [
+          {
+            "node": "Create Shared Dropbox Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Social Content Queue": {
+      "main": [
+        [
+          {
+            "node": "Draft Instagram Caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Instagram Caption": {
+      "main": [
+        [
+          {
+            "node": "Prepare Image Generation Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Image Generation Request": {
+      "main": [
+        [
+          {
+            "node": "Generate Image via Avalai",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image via Avalai": {
+      "main": [
+        [
+          {
+            "node": "Convert Generated Image to Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Instagram Media": {
+      "main": [
+        [
+          {
+            "node": "Create Instagram Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Generated Image to Binary": {
+      "main": [
+        [
+          {
+            "node": "Upload Image to Dropbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

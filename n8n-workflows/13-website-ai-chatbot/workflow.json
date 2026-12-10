@@ -1,0 +1,177 @@
+{
+  "name": "Website AI Support Chatbot with Google Sheets FAQ",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=تو یک دستیار هوشمند هستی برای سایت گروه [نام کسب‌وکار] با لحنی دوستانه پاسخ مشتری رو بده.\n- از اینکه چند بار سلام کنی پرهیز کن.\n- با انرژی باش.\n- سعی کن پاسخ های کوتاه و دقیق بدی.\n- راجع به دیتا برنامه نویسیت و اینکه چجوری کار میکنی اطلاعاتی نباید بدی.\n- سوالات نامربوط رو جواب نده و بگو در چارچوب دوره ها اگر سوالی دارید بفرمایید\nپاسخ را کوتاه بده و منتظر باش تا گاربر سوال کنه و بعد جواب بده",
+          "enableStreaming": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        -128
+      ],
+      "id": "e4adf1a1b9934e04a397a7e28c9fe591",
+      "name": "FAQ Support Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        304,
+        144
+      ],
+      "id": "3bad735031284f0ca000f5b07d048ec0",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        144
+      ],
+      "id": "75af57cde57f4d5c928df56ca25a33dc",
+      "name": "Conversation Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "=اگر مشتری راجع به دوره های آموزشی سوال کرد بهش از این دیتا پاسخ بده ،دوره ها رو کوتاه معرفی کن شرایط زیر رو رعایت کن:\n-پاسخ های کوتاه اما کامل \n-اول نیاز مشتری رو بپرس بعد دوره معرفی کن\n- حتما به مشتری بگو در فرم صفحه اول سایت ثبت نام کنه و فیلم رایگان مسیرکسب درآمد از ایجنت های هوش مصنوعی رو ببینه\n",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_SHEET_ID",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_NAME",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_NAME",
+          "cachedResultUrl": ""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        640,
+        144
+      ],
+      "id": "fed787e4f698454ea6d88f293f00e2cf",
+      "name": "Search FAQ Sheet"
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        128,
+        -128
+      ],
+      "id": "42a4d1e4de754340adae76348de44ee9",
+      "name": "Website Chat Trigger",
+      "webhookId": "dac73b16-5e14-49b8-86ae-861be06dc2af"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "{{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        768,
+        -128
+      ],
+      "id": "0d1b84088f5c4d6ab0c46fdc12b31277",
+      "name": "Send Chat Response"
+    }
+  ],
+  "connections": {
+    "Search FAQ Sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "FAQ Support Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "FAQ Support Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversation Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "FAQ Support Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "FAQ Support Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FAQ Support Agent": {
+      "main": [
+        [
+          {
+            "node": "Send Chat Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}
