@@ -11,6 +11,14 @@ A Persian-language n8n assistant that guides a user through a reservation reques
 
 This is a reservation request intake flow. It does not check availability, create a confirmed booking, validate a phone number, or store reservations in a database.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: Telegram Reservation Request Assistant | نمای متحرک دو‌زبانه: Telegram Reservation Request Assistant](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Flow
 
 ```mermaid
