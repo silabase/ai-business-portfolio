@@ -11,6 +11,14 @@ An n8n workflow that checks a Divar listing page on a schedule, extracts listing
 
 The extraction depends on Divar's page structure and may need maintenance if the site changes. This workflow does not use an official Divar API.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: Divar Listing Monitor & Telegram Alerts | نمای متحرک دو‌زبانه: Divar Listing Monitor & Telegram Alerts](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Flow
 
 ```mermaid
