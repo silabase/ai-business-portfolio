@@ -9,6 +9,14 @@ Two n8n variants for a Persian-language Telegram assistant: one answers with gen
 
 Activate only one variant per Telegram bot. Telegram uses a single webhook URL per bot, so activating both variants with the same bot can replace the webhook registration. Use separate bots if both variants must run at the same time.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: Persian Voice AI Assistant for Telegram | نمای متحرک دو‌زبانه: Persian Voice AI Assistant for Telegram](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Flow
 
 ```mermaid
