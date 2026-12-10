@@ -1,0 +1,118 @@
+{
+  "name": "AI Assistant for Agent-Building Support & Course Inquiries (Telegram)",
+  "nodes": [
+    {
+      "id": "f6a9c9968ab4403a8956d0f8418c78b4",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -500,
+        -120
+      ],
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "=تو دستیار هوش مصنوعی [نام کسب‌وکار] هستی. اگر کاربر دربارهٔ [نام دوره] پرسید، توضیح بده که جزئیات زمان ارائه هنوز اعلام نشده است و فقط در صورت تمایل، نام و شمارهٔ تماسش را برای دریافت اطلاعیه درخواست کن. دربارهٔ پرسش‌های دیگر مرتبط با ساخت ایجنت، راهنمایی روشن و کاربردی بده. تا وقتی ذخیره‌سازی و پیگیری سرنخ در ورک‌فلو پیکربندی نشده، قول نده که اطلاعات تماس ذخیره یا پیگیری خواهد شد."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -220,
+        -120
+      ],
+      "id": "8ac85d684f7044d2b93016c08103db52",
+      "name": "Agent-Building Support Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -260,
+        60
+      ],
+      "id": "bbf6940ab50546b7a44643a4e53649d3",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $(\"Telegram Trigger\").item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        140,
+        -120
+      ],
+      "id": "0d81bd60cf024c26abd9e57360612450",
+      "name": "Telegram Reply",
+      "webhookId": "a37e1408-aef3-452b-8c00-07b03df51483"
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Agent-Building Support Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent-Building Support Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent-Building Support Agent": {
+      "main": [
+        [
+          {
+            "node": "Telegram Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "63c71548ccfd62ce42cbdbaff66fc1ca5356b91a9c618ce9e9fae4f56a86b49c"
+  },
+  "tags": []
+}
