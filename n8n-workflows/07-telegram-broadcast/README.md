@@ -10,6 +10,14 @@ An n8n workflow that reads a prepared broadcast queue from Google Sheets, sends 
 
 Telegram bots cannot start a conversation using a phone number. Each recipient must first start the bot or otherwise have an available Telegram chat ID, and should have opted in to receive messages.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: Google Sheets to Telegram Broadcast Automation | نمای متحرک دو‌زبانه: Google Sheets to Telegram Broadcast Automation](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Flow
 
 ```mermaid
