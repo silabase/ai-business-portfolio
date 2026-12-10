@@ -2,6 +2,14 @@
 
 A Persian-language n8n chatbot template that answers questions about building AI agents and responds to course inquiries. Telegram is used for both incoming messages and replies; OpenAI powers the agent.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview of the Telegram AI assistant | نمای متحرک دو‌زبانهٔ دستیار هوشمند تلگرام](telegram-ai-assistant-flow.gif)
+
+**English:** A user sends a message to the Telegram bot. The OpenAI-powered assistant prepares a response, and the bot replies in the same chat. Course inquiries receive a clear note that details are pending. Contact information is not stored or followed up in this version.
+
+**فارسی:** کاربر به ربات تلگرام پیام می‌دهد. دستیار مبتنی بر OpenAI پاسخ را آماده می‌کند و ربات در همان گفت‌وگو جواب می‌دهد. در پرسش‌های مربوط به دوره، اعلام‌نشدن جزئیات توضیح داده می‌شود. در این نسخه اطلاعات تماس ذخیره یا پیگیری نمی‌شود.
+
 ## What it does
 
 - Receives Telegram text messages through an n8n Telegram Trigger.
