@@ -8,6 +8,14 @@ An n8n workflow that receives Instagram messaging events through a webhook, chec
 - Matches configurable Persian keywords and sends a response for a match.
 - Stores a minimal workflow static-data record for the response path.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: Instagram DM Keyword Response Assistant | نمای متحرک دو‌زبانه: Instagram DM Keyword Response Assistant](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Setup
 1. Import `workflow.json` into n8n.
 2. Configure the Instagram messaging provider to call the n8n webhook and map its event payload to the fields used in the workflow.
