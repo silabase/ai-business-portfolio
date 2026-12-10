@@ -2,6 +2,14 @@
 
 A form-driven n8n workflow that collects a person's name and mobile number, sends a confirmation SMS through SMS.ir, then places a follow-up automated voice call through Avanak.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: Consultation Request SMS & Voice Follow-Up | نمای متحرک دو‌زبانه: Consultation Request SMS & Voice Follow-Up](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Flow
 
 ```mermaid
