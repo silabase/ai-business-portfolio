@@ -2,6 +2,14 @@
 
 A manually triggered n8n workflow that reads an Instagram content brief from Google Sheets, drafts a caption with OpenAI, generates an image through Avalai, uploads the image to Dropbox, and creates the Instagram post through Late.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: AI-Assisted Instagram Content Publisher | نمای متحرک دو‌زبانه: AI-Assisted Instagram Content Publisher](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Flow
 
 ```mermaid
