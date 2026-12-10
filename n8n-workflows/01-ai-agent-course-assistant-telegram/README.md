@@ -56,3 +56,10 @@ The exported workflow intentionally contains no credential IDs, bot tokens, or i
 **English:** Built a Persian-language Telegram AI assistant with n8n and OpenAI to answer AI-agent development questions and handle course inquiries.
 
 **فارسی:** طراحی ورک‌فلو n8n برای دستیار تلگرامی فارسی با OpenAI، جهت پاسخ‌گویی به پرسش‌های ساخت ایجنت و مدیریت پرس‌وجوهای دوره.
+
+## نکات ارائه
+
+- **نام رزومه‌ای:** AI Assistant for Agent-Building Support & Course Inquiries (Telegram)
+- **خلاصه:** A Persian-language n8n chatbot template that answers questions about building AI agents and responds to course inquiries. Telegram is used for both incoming messages and replies; OpenAI powers the agent.
+- **فناوری‌ها:** n8n, Telegram Bot API, OpenAI, JavaScript
+

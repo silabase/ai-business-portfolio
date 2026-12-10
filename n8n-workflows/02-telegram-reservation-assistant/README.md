@@ -59,3 +59,10 @@ The workflow export contains no bot token, credential IDs, webhook path or insta
 **English:** Built a Telegram reservation-request assistant with n8n and OpenAI, including consent-aware contact collection, conversation memory, user replies and admin notifications.
 
 **فارسی:** ساخت دستیار دریافت درخواست رزرو در Telegram با n8n و OpenAI، شامل اخذ رضایت برای اطلاعات تماس، حافظهٔ مکالمه و اعلان به مدیر.
+
+## نکات ارائه
+
+- **نام رزومه‌ای:** Telegram Reservation Request Assistant
+- **خلاصه:** A Persian-language n8n assistant that guides a user through a reservation request, asks for consent before collecting contact details, replies in Telegram, and notifies an administrator through Telegram.
+- **فناوری‌ها:** n8n, Telegram Bot API, OpenAI, JavaScript
+
