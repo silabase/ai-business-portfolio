@@ -1,0 +1,431 @@
+{
+  "name": "AI Virtual Try-On Assistant for Telegram",
+  "nodes": [
+    {
+      "id": "33f0f954a74e4bdf8fe355c6db149bc2",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -960,
+        160
+      ],
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      }
+    },
+    {
+      "id": "dc778e638bb343df8a8c6ec23c16700c",
+      "name": "Photo Received?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -720,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9fbe9b23-b27e-4b45-8335-3ac646f48445",
+              "leftValue": "={{ $json.message.photo !== undefined }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "4295afb9d7534ae2b6ebc28127953e2f",
+      "name": "Download Clothing Photo",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        64
+      ],
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $(\"Telegram Trigger\").item.json.message.photo.slice(-1)[0].file_id }}",
+        "additionalFields": {}
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// دریافت شیء باینری که شامل داده Base64 است\nconst binaryObject = $input.first().binary.data;\n\n// استخراج رشته Base64 از فیلد data\nconst base64Image = binaryObject.data;\n\n// برگرداندن خروجی\nreturn {\n  json: {\n    base64: base64Image,\n    fileName: binaryObject.fileName,\n    mimeType: binaryObject.mimeType\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -192,
+        -240
+      ],
+      "id": "60e367a0bdf144bba9aa08564e464260",
+      "name": "Encode Uploaded Clothing Image"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.metisai.ir/api/v2/generate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_ME"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": {\n    \"name\": \"google\",\n    \"model\": \"nano-banana-pro\"\n  },\n  \"operation\": \"Imagine\",\n  \"args\": {\n    \"resolution\": \"1K\",\n    \"output_format\": \"jpg\",\n    \"prompt\": \"You MUST use the EXACT clothing item from the input image. DO NOT generate a new clothing. DO NOT change its color, shape, texture, or design. You MUST place that SAME clothing item on a human model's body. The model should be wearing the exact clothing from the input image. The background must be a professional professional studio backdrop. If the input contains a shirt, the model must wear that same shirt. If the input contains a watch, the model's wrist must have that same watch. Return the image with the original product worn by the model. If you cannot do this, return an error.\",\n    \"image_input\": [\"data:image/jpeg;base64,{{ $json.base64 }}\"]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -48,
+        -96
+      ],
+      "id": "604059c5301042f58988706d45b4e1ba",
+      "name": "Submit Image Generation",
+      "retryOnFail": true,
+      "maxTries": 5
+    },
+    {
+      "parameters": {
+        "jsCode": "// دریافت کل ورودی از نود HTTP Request قبلی\nconst inputData = $input.first().json;\n\n// استخراج id از هر جایی که هست\nconst jobId = inputData.id || inputData.jobId || null;\n\nif (!jobId) {\n  // اگر پیدا نشد، کلیدهای موجود را لاگ می‌کنیم\n  const keys = Object.keys(inputData);\n  throw new Error(`jobId not found. Available keys: ${keys.join(', ')}`);\n}\n\n// برگرداندن jobId\nreturn {\n  json: {\n    jobId: jobId\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        -240
+      ],
+      "id": "01baffa98dd24d65aba404057dae3cf9",
+      "name": "Extract Generation Job ID"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        384,
+        -96
+      ],
+      "id": "7df748c881d643ab902b0b3ad6ddfda2",
+      "name": "Wait Before Status Check",
+      "webhookId": "d75b906f-8e70-4a2e-8ebb-6f02f84fc518"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.metisai.ir/api/v2/generate/{{ $('Code in JavaScript1').item.json.jobId }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_ME"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        592,
+        -240
+      ],
+      "id": "5358b392f34b4855ae74464b69b282c5",
+      "name": "Check Generation Status",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "WAITING",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "32b4f991-9929-44d3-a18c-48e6bd71a0e3"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d8f165a7-3d4e-481c-b5b9-b9625588baa1",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "COMPLETED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "60554311-d0a9-4d6f-b2f6-586a14d38d39",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "RUNNING",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        816,
+        -128
+      ],
+      "id": "0436f2eba7c84acba384a1ffa915516b",
+      "name": "Generation Status"
+    },
+    {
+      "parameters": {
+        "jsCode": "// استخراج آدرس عکس از خروجی متیس\nconst imageUrl = $input.first().json.generations[0].url;\n\n// برگرداندن آدرس\nreturn {\n  json: {\n    imageUrl: imageUrl\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        -256
+      ],
+      "id": "d4ea73aabe8048e49c290b38e36bfadc",
+      "name": "Get Generated Image URL"
+    },
+    {
+      "id": "6f1239f58ed741f384c7c52c938da352",
+      "name": "Send Try-On Result",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        144
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendPhoto",
+        "chatId": "={{ $(\"Telegram Trigger\").item.json.message.chat.id }}",
+        "binaryData": false,
+        "file": "={{ $json.imageUrl }}",
+        "additionalFields": {
+          "caption": "Your virtual try-on is ready."
+        }
+      }
+    },
+    {
+      "id": "7b3d38d6db4d439a92f22581d40c2773",
+      "name": "Ask for a Clothing Photo",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        352
+      ],
+      "parameters": {
+        "chatId": "={{ $(\"Telegram Trigger\").item.json.message.chat.id }}",
+        "text": "Please send a clear photo of one clothing item to create a virtual try-on preview.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Check Generation Status": {
+      "main": [
+        {
+          "type": "main",
+          "node": "Generation Status",
+          "index": 0
+        }
+      ]
+    },
+    "Extract Generation Job ID": {
+      "main": [
+        {
+          "type": "main",
+          "node": "Wait Before Status Check",
+          "index": 0
+        }
+      ]
+    },
+    "Get Generated Image URL": {
+      "main": [
+        {
+          "type": "main",
+          "node": "Send Try-On Result",
+          "index": 0
+        }
+      ]
+    },
+    "Wait Before Status Check": {
+      "main": [
+        {
+          "type": "main",
+          "node": "Check Generation Status",
+          "index": 0
+        }
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        {
+          "type": "main",
+          "node": "Photo Received?",
+          "index": 0
+        }
+      ]
+    },
+    "Submit Image Generation": {
+      "main": [
+        {
+          "type": "main",
+          "node": "Extract Generation Job ID",
+          "index": 0
+        }
+      ]
+    },
+    "Photo Received?": {
+      "main": [
+        [
+          {
+            "type": "main",
+            "node": "Download Clothing Photo",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "type": "main",
+            "node": "Ask for a Clothing Photo",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generation Status": {
+      "main": [
+        [
+          {
+            "type": "main",
+            "node": "Wait Before Status Check",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "type": "main",
+            "node": "Get Generated Image URL",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "type": "main",
+            "node": "Wait Before Status Check",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Clothing Photo": {
+      "main": [
+        {
+          "type": "main",
+          "node": "Encode Uploaded Clothing Image",
+          "index": 0
+        }
+      ]
+    },
+    "Encode Uploaded Clothing Image": {
+      "main": [
+        {
+          "type": "main",
+          "node": "Submit Image Generation",
+          "index": 0
+        }
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}
+

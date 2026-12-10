@@ -1,0 +1,917 @@
+{
+  "name": "AI-Assisted WordPress Article Drafting & Publishing",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## بررسی دیتا",
+        "height": 371.765663140765,
+        "width": 301.3874093724939,
+        "color": 4
+      },
+      "id": "c891104929fb4a7aa0727e1b8082734e",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        720,
+        -96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "بررسی خروجی هوش مصنوعی",
+        "height": 80,
+        "width": 272.8190508599808,
+        "color": 7
+      },
+      "id": "9077ffdfa7314fe682bfbc940d9fce36",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        736,
+        -32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## مقاله پیش نویس وردپرس",
+        "height": 392,
+        "width": 302,
+        "color": 5
+      },
+      "id": "a7f5cdbaad654c0597b800de4c6e8f3f",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2128,
+        -96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "مقاله بصورت پیش نویس در وردپرس درج میشود",
+        "height": 80,
+        "width": 254.77269221373095,
+        "color": 7
+      },
+      "id": "34e5eec79189437d9f37f34da1014920",
+      "name": "Sticky Note9",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2144,
+        -16
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## تولید تصویر",
+        "height": 389,
+        "width": 678,
+        "color": 3
+      },
+      "id": "3a862b9b2f764cf184448af1ab66c693",
+      "name": "Sticky Note10",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2448,
+        -96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "تولید تصویر با جمینای و آپلود در وردس و سپس درج در مقاله",
+        "height": 80,
+        "width": 517.9195082760601,
+        "color": 7
+      },
+      "id": "fd457567873f492f8d1f7f1dd26ebb96",
+      "name": "Sticky Note11",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2464,
+        -16
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "شروع تولید عنوان مقاله و متن و...",
+        "height": 80,
+        "width": 287.370178643191,
+        "color": 7
+      },
+      "id": "054313e45dba4cb79e1d98ac18708f5f",
+      "name": "Sticky Note12",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        336,
+        -32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## چارچوب مقاله",
+        "height": 371,
+        "width": 360,
+        "color": 6
+      },
+      "id": "724d0ee94f19460d9ed6ea8f533e9cb6",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        320,
+        -96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## فرم مقاله",
+        "height": 370.512611879577,
+        "width": 239.97343293577688,
+        "color": 7
+      },
+      "id": "153b688263664323bef6d992a6991933",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -224,
+        -96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "درخواست مقاله جدید",
+        "height": 80,
+        "width": 199.7721486302032,
+        "color": 7
+      },
+      "id": "25eee3f241604980bde467becf314370",
+      "name": "Sticky Note13",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -208,
+        -32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## ارسال نتیجه ",
+        "height": 391,
+        "width": 220,
+        "color": 7
+      },
+      "id": "7b28ee051f8a4f7f87a8086c9dbe7756",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3136,
+        -96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "ارسال تایید نهایی",
+        "height": 80,
+        "width": 183.38125554060056,
+        "color": 7
+      },
+      "id": "709f49d2945e4e0b9aa5091ab463fc74",
+      "name": "Sticky Note14",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3168,
+        -16
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nنمایش پیغام خطا و انجام مجدد",
+        "height": 288.4116890365125,
+        "width": 281.2716777103785,
+        "color": 7
+      },
+      "id": "340f9529d26b44fa825f69cab87a2249",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1056,
+        304
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## تنظیمات",
+        "height": 370.512611879577,
+        "width": 226.71615243495023,
+        "color": 2
+      },
+      "id": "2df11f43eda242ab904ad54423ca5e91",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        64,
+        -96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "تنظیم URL برای مقاله",
+        "height": 80,
+        "width": 179.37633247508526,
+        "color": 7
+      },
+      "id": "563da491fc5843d8aced59d915e03642",
+      "name": "Sticky Note15",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        80,
+        -32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## جداسازی بخشها",
+        "height": 370.512611879577,
+        "width": 225.47038972308582,
+        "color": 2
+      },
+      "id": "12bef61209254222a2fac345fc3067f1",
+      "name": "Sticky Note16",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1056,
+        -96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "جدا کردن هر بخش",
+        "height": 80,
+        "width": 185.6051460344073,
+        "color": 7
+      },
+      "id": "0637691f80834245a2a8d0c485475f70",
+      "name": "Sticky Note17",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1088,
+        -32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "نوشتن متن هر بخش",
+        "height": 80,
+        "width": 287.370178643191,
+        "color": 7
+      },
+      "id": "7f858e3c60584fd9b90b6bc5b275eb54",
+      "name": "Sticky Note18",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1344,
+        -32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## متن هر بخش",
+        "height": 370.512611879577,
+        "width": 333.40108076977657,
+        "color": 6
+      },
+      "id": "692d0447867c4c51ae4b87758cd96a2e",
+      "name": "Sticky Note19",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1328,
+        -96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "formTitle": "تولید مقاله با هوش مصنوعی",
+        "formDescription": "اطلاعات زیر را در فرم تکمیل کنید تا مقاله شما اتوماتیک در سایت درج شود",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "کلمات کلیدی ( با کاما , جدا کنید )",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "تعداد بخشهای مقاله",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1"
+                  },
+                  {
+                    "option": "2"
+                  },
+                  {
+                    "option": "3"
+                  },
+                  {
+                    "option": "4"
+                  },
+                  {
+                    "option": "5"
+                  },
+                  {
+                    "option": "6"
+                  },
+                  {
+                    "option": "7"
+                  },
+                  {
+                    "option": "8"
+                  },
+                  {
+                    "option": "9"
+                  },
+                  {
+                    "option": "10"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "حداکثر تعداد کلمات مقاله",
+              "fieldType": "number",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "create-wordpress-post"
+        }
+      },
+      "id": "f3aab49b6e56440c969ecfe7a757c172",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        -160,
+        112
+      ],
+      "webhookId": "080f8376-cc82-49cc-8dd0-6db36bb887ab",
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "message.content.chapters",
+        "options": {}
+      },
+      "id": "133cbbf3f08746ac8dd79948117c7d17",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        1120,
+        144
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Write a chapter for the article: {{ $('Create post title and structure').item.json.message.content.title }}, {{ $('Create post title and structure').item.json.message.content.subtitle  }}, that talks about {{ $('Settings').item.json[\"keywords\"] }}\n\nThis is the prompt for the chapter titled {{ $json.title }}: {{ $json.prompt }}.\n\nGuidelines:\n- Just return the plain text for each chapter (no JSON structure).\n- Don't use markdown for formatting.\n- Use HTML for formatting, but limited to bold, italic and lists.\n- Don't add internal titles or headings.\n- The length of each chapther should be around {{ Math.round(($('Settings').item.json.words - 120)/ $('Settings').item.json.chapters) }} words long\n- Go deep in the topic you treat, don't just throw some superficial info\n{{ $itemIndex > 0 ? \"- The previous chapter talks about \" + $input.all()[$itemIndex-1].json.title : \"\" }}\n{{ $itemIndex > 0 ? \"- The promt for the previous chapter is \" + $input.all()[$itemIndex-1].json.prompt : \"\" }}\n{{ $itemIndex < $input.all().length ? \"- The following chapter will talk about \" + $input.all()[$itemIndex+1].json.title: \"\" }}\n{{ $itemIndex < $input.all().length ? \"- The prompt for the following chapter is \" + $input.all()[$itemIndex+1].json.prompt : \"\" }}\n- Consider the previous and following chapters what writing the text for this chapter. The text must be coherent with the previous and following chapters.\n- This chapter should not repeat the concepts already exposed in the previous chapter.\n- This chapter is a part of a larger article so don't include an introduction or conclusions. This chapter should merge with the rest of the article.\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c50a11ce3c3f4768a3cb1c99cdec8adc",
+      "name": "OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        1360,
+        112
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c07386d7-9f51-4052-a62d-500e9aff9336",
+              "name": "wordpress_url",
+              "type": "string",
+              "value": "https://YOUR_WORDPRESS_SITE.example"
+            },
+            {
+              "id": "2bbdd88a-3d66-4407-9b77-32af63f44e11",
+              "name": "keywords",
+              "type": "string",
+              "value": "={{ $json['کلمات کلیدی ( با کاما , جدا کنید )'] }}"
+            },
+            {
+              "id": "4a199e44-1033-446a-a019-e2e1a694009e",
+              "name": "chapters",
+              "type": "string",
+              "value": "={{ $json['تعداد بخشهای مقاله'] }}"
+            },
+            {
+              "id": "312d2e97-d1b6-46d9-b2ae-35f7234b5404",
+              "name": "words",
+              "type": "string",
+              "value": "={{ $json['حداکثر تعداد کلمات مقاله'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "adfc452db4f449658fa43050870b70ec",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        128,
+        112
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=به فارسی بنویس\nWrite the title, the subtitle, the chapters details, the introduction, the conclusions, and an image prompt for a SEO-friendly article about these topics:\n{{ $json.keywords }}.\n\nInstructions:\n- Place the article title in a JSON field called `title`\n- Place the subtitle in a JSON field called `subtitle`\n- Place the introduction in a JSON field called `introduction`\n- In the introduction introduce the topic that is then explored in depth in the rest of the text\n- The introduction should be around 60 words\n- Place the conclusions in a JSON field called `conclusions`\n- The conclusions should be around 60 words\n- Use the conclusions to sum all said in the article and offer a conclusion to the reader\n- The image prompt will be used to produce a photographic cover image for the article and should depict the topics discussed in the article\n- Place the image prompt in a JSON field called `imagePrompt`\n- There should be {{ $json.chapters.toString() }} chapters.\n- For each chapter provide a title and an exaustive prompt that will be used to write the chapter text.\n- Place the chapters in an array field called `chapters`\n- For each chapter provide the fields `title` and `prompt`\n- The chapters should follow a logical flow and not repeat the same concepts.\n- The chapters should be one related to the other and not isolated blocks of text. The text should be fluent and folow a linear logic.\n- Don't start the chapters with \"Chapter 1\", \"Chapter 2\", \"Chapter 3\"... just write the title of the chapter\n- For the title and the capthers' titles don't use colons (`:`)\n- For the text, use HTML for formatting, but limited to bold, italic and lists.\n- Don't use markdown for formatting.\n- Always search on Wikipedia for useful information or verify the accuracy of what you write.\n- Never mention it if you don't find information on Wikipedia or the web\n- Go deep in the topic you treat, don't just throw some superficial info\n\n- Extract the main SEO keyword from the provided keywords and place it in a JSON field called `focus_keyword`. Use the most important single keyword or a short phrase (max 2-3 words).\n- Write a compelling meta description (150-160 characters) that summarizes the article and includes the focus keyword. Place it in a JSON field called `meta_description`.\n- Ensure the meta description is unique, clickable, and encourages users to read the article."
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "id": "ee2ae2b70a5f450c84d947a1a960cadc",
+      "name": "Create post title and structure",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        368,
+        112
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "9523cb70-8467-4e65-9ecf-65cb91c29cb7",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.message.content.title }}",
+              "rightValue": ""
+            },
+            {
+              "id": "d754869d-10fe-4348-807f-2e1bc82a7b41",
+              "operator": {
+                "type": "array",
+                "operation": "lengthGt",
+                "rightType": "number"
+              },
+              "leftValue": "={{ $json.message.content.chapters }}",
+              "rightValue": 0
+            },
+            {
+              "id": "79a60fc1-66f8-4cfc-a61b-de528dfb7978",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.message.content.subtitle }}",
+              "rightValue": ""
+            },
+            {
+              "id": "c0c44d88-1c3d-44ba-9030-6e8fa9f2860f",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.message.content.introduction }}",
+              "rightValue": ""
+            },
+            {
+              "id": "338cd7e0-d2b8-40f4-838d-3aaf618268d2",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.message.content.conclusions }}",
+              "rightValue": ""
+            },
+            {
+              "id": "76eb9ba1-7675-403c-9287-ac1319791ffe",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.message.content.imagePrompt }}",
+              "rightValue": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5343cd03b20645e69cc0a01b266156e8",
+      "name": "Check data consistency",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        800,
+        112
+      ],
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "showText",
+        "responseText": "مشکلی در ساخت مقاله بوجود آمد ، لطفا\" صفحه را ریفرش و مجدد اطلاعات را ارسال کنید"
+      },
+      "id": "50cccd34216e4be2971bdfb42cc2f07b",
+      "name": "Form",
+      "type": "n8n-nodes-base.form",
+      "position": [
+        1120,
+        368
+      ],
+      "webhookId": "691e1010-7083-46be-9e6e-4e77fb853a9a",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "title": "={{ $json.title }}",
+        "additionalFields": {
+          "content": "={{ $json.content }}",
+          "status": "draft",
+          "categories": [
+            1056
+          ]
+        }
+      },
+      "id": "9609f9c6eb524006b419754b3436f796",
+      "name": "Post on Wordpress",
+      "type": "n8n-nodes-base.wordpress",
+      "position": [
+        2224,
+        112
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_WORDPRESS_SITE.example/wp-json/wp/v2/media",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Disposition",
+              "value": "attachment; filename=\"example.jpg\""
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "id": "3d38046a563b4daead625a4d47b92d2c",
+      "name": "Upload media",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2736,
+        112
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://YOUR_WORDPRESS_SITE.example/wp-json/wp/v2/posts/{{ $node['Post on Wordpress'].json.id }}?_method=PUT",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "wordpressApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "featured_media",
+              "value": "={{ $json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3256b1c377624557b6458b47a14cca08",
+      "name": "Set image ID for the post",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2960,
+        112
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Created Successfully!",
+        "completionMessage": "=The article {{ $json.title.rendered }} was correctly created as a draft on WordPress!",
+        "options": {}
+      },
+      "id": "c4d2ba01e7e844c38dd35b6bd0065ad6",
+      "name": "Form1",
+      "type": "n8n-nodes-base.form",
+      "position": [
+        3200,
+        112
+      ],
+      "webhookId": "a9bf2986-4c9d-4d89-b5bf-ef6e93130b60",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-image",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-image (Nano Banana)"
+        },
+        "prompt": "=Generate a photographic image to be used as the cover image for the article . This is the prompt for the image: {{ $('Create post title and structure').first().json.message.content.imagePrompt }}, photography, realistic and do not write on it",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        2512,
+        128
+      ],
+      "id": "d4d28700781e454f8af0cb29a9635ffa",
+      "name": "Generate an image"
+    },
+    {
+      "parameters": {
+        "jsCode": "// دریافت متادیتا مستقیم از نود Create post title and structure\nconst metaNode = $node['Create post title and structure'];\nif (!metaNode || !metaNode.json) {\n  throw new Error('نود Create post title and structure خروجی معتبر ندارد');\n}\nconst metaData = metaNode.json.message?.content;\nif (!metaData) {\n  throw new Error('ساختار متادیتا نامعتبر است. message.content یافت نشد.');\n}\n\nconst title = metaData.title || 'بدون عنوان';\nconst introduction = metaData.introduction || '';\nconst conclusions = metaData.conclusions || '';\nconst chapters = metaData.chapters || [];\nconst focusKeyword = metaData.focus_keyword || '';\nconst metaDescription = metaData.meta_description || '';\n\n// دریافت محتوای فصل‌ها از خروجی Merge (که همان $input است)\nconst items = $input.all();\nconst openAiItems = items.filter(item => item.json?.message?.content != null);\n\nif (openAiItems.length !== chapters.length) {\n  throw new Error(`تعداد فصول مغایرت دارد: انتظار ${chapters.length} دریافت ${openAiItems.length}`);\n}\n\nlet fullContent = `<p>${introduction}</p>\\n`;\nfor (let i = 0; i < chapters.length; i++) {\n  const chapterTitle = chapters[i].title;\n  const chapterContent = openAiItems[i].json.message.content;\n  fullContent += `<h3>${chapterTitle}</h3><p>${chapterContent}</p>\\n`;\n}\nfullContent += `<p>${conclusions}</p>`;\n\nreturn [{\n  json: {\n    title: title,\n    content: fullContent,\n    focus_keyword: focusKeyword,\n    meta_description: metaDescription\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1936,
+        160
+      ],
+      "id": "8ee5d3e466be4d85aaa423c5f204a388",
+      "name": "Code in JavaScript",
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1776,
+        64
+      ],
+      "id": "3eba38f793fd4d6e9659f525fa036556",
+      "name": "Merge",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "content": "## آماده سازی محتوا",
+        "height": 384,
+        "width": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1728,
+        -96
+      ],
+      "id": "7fcbd0865c254e33b45c1aef8973b6b8",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "content": "آماده کردن  و یکپارچگی محتوا",
+        "height": 80,
+        "width": 254.77269221373095,
+        "color": 7
+      },
+      "id": "e100ee784a644a75a21866edd14284ee",
+      "name": "Sticky Note21",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1760,
+        -32
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "connections": {
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Create post title and structure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload media": {
+      "main": [
+        [
+          {
+            "node": "Set image ID for the post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post on Wordpress": {
+      "main": [
+        [
+          {
+            "node": "Generate an image",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Form1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check data consistency": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set image ID for the post": {
+      "main": [
+        [
+          {
+            "node": "Form1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create post title and structure": {
+      "main": [
+        [
+          {
+            "node": "Check data consistency",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image": {
+      "main": [
+        [
+          {
+            "node": "Upload media",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Post on Wordpress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
