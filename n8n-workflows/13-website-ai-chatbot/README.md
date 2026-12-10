@@ -2,6 +2,14 @@
 
 A website chat workflow built with n8n, OpenAI and Google Sheets. It keeps short conversation context, looks up FAQ information through a Sheets tool, and returns the assistant response to the website chat.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: Website AI Support Chatbot with Google Sheets FAQ | نمای متحرک دو‌زبانه: Website AI Support Chatbot with Google Sheets FAQ](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Flow
 
 ```mermaid
