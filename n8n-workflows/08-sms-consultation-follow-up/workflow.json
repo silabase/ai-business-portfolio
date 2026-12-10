@@ -1,0 +1,184 @@
+{
+  "name": "Consultation Request SMS & Voice Follow-Up",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Consultation Request",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "نام و نام خانوادگی"
+            },
+            {
+              "fieldLabel": "موبایل",
+              "fieldType": "number"
+            }
+          ]
+        },
+        "options": {},
+        "formDescription": "Submit your name and mobile number to receive a follow-up text message and automated voice call. By submitting this form, you consent to this contact."
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -352,
+        -80
+      ],
+      "id": "682c02548b4f469f85eff391f4080678",
+      "name": "Consultation Request Form",
+      "webhookId": "11fa6a85-c82c-4f05-ae6e-e699872dbf1b"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -160,
+        -80
+      ],
+      "id": "8a9fd412f52b4eb485038de6c6cfeda6",
+      "name": "Wait Before SMS",
+      "webhookId": "29c3affb-c98d-4882-9339-947b3f9a0b5f"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.sms.ir/v1/send/bulk",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-KEY",
+              "value": "REPLACE_WITH_SMS_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"lineNumber\": 30004622468368,\n  \"messageText\": \" {{ $json['نام و نام خانوادگی'] }} از شما بابت تکمیل فرم سپاسگزاریم \",\n  \"mobiles\": [\"{{ $json['موبایل'] }}\"],\n  \"sendDateTime\": null\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        48,
+        -80
+      ],
+      "id": "f0ab24bf682d4e8abd49bec349f2cde2",
+      "name": "Send Confirmation SMS"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        -80
+      ],
+      "id": "716c169a6af3467cb328a13dec0442de",
+      "name": "Wait Before Voice Follow-Up",
+      "webhookId": "4b072387-9abf-4146-8473-c74bae7e82f8"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://portal.avanak.ir/Rest/QuickSend",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "REPLACE_WITH_AVANAK_AUTH_TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "pplication/x-www-form-urlencoded"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "MessageID",
+              "value": "YOUR_AVANAK_MESSAGE_ID"
+            },
+            {
+              "name": "Number",
+              "value": "={{ $('On form submission').item.json['موبایل'] }}"
+            },
+            {
+              "name": "Vote",
+              "value": "false"
+            },
+            {
+              "name": "ServerID",
+              "value": "YOUR_AVANAK_SERVER_ID"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        464,
+        -80
+      ],
+      "id": "5b7922546ddc4897968196c5ab4c7606",
+      "name": "Place Automated Voice Call"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  }
+}

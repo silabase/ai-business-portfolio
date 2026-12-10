@@ -1,0 +1,910 @@
+{
+  "name": "Scheduled WordPress & Social Media Publisher",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "dcf230c957424275853406ea4e0b9be2",
+      "name": "Daily Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_SHEET_ID",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_NAME",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_NAME",
+          "cachedResultUrl": ""
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "تایید درج مقاله"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "id": "454055c746994cccbffc6ba65dd587a3",
+      "name": "Read Content Queue",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        176,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "شما یک متخصص تولید محتوای سئو هستید. خروجی را دقیقاً به فرمت JSON زیر بازگردانید بدون هیچ توضیح اضافه‌ای:\n{\n  \"content\": \"متن کامل مقاله با تگ‌های HTML\",\n  \"keyword\": \"کلمه کلیدی اصلی\",\n  \"slug\": \"slug-english-with-dashes\",\n  \"meta_description\": \"توضیحات متا حداکثر 160 کاراکتر\"\n}"
+            },
+            {
+              "content": "={{ \"یک مقاله جامع و سئو-محور فارسی برای عنوان زیر بنویس:\\n\\nعنوان: \" + $json[\"عنوان مقاله\"] + \"\\n\\nالزامات:\\n- متن مقاله کامل با تگ‌های HTML (h2، h3، p، ul، li)\\n- حداقل 800 کلمه\\n- کلمه کلیدی اصلی مناسب\\n- slug انگلیسی با خط تیره\\n- توضیحات متا جذاب حداکثر 160 کاراکتر\\n\\nخروجی را فقط به فرمت JSON بازگردان.\" }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 4000
+        }
+      },
+      "id": "677af6a0f835456f817e7c2fbf0dd8bb",
+      "name": "Draft Article with OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst title = $('Read Content Queue').item.json[\"عنوان مقاله\"] || '';\n\n// خروجی Metis OpenAI\nlet rawText = '';\ntry {\n  const outputArr = $json.output;\n  if (Array.isArray(outputArr) && outputArr[0]?.content?.[0]?.text) {\n    rawText = outputArr[0].content[0].text;\n  } else if (typeof $json.output === 'string') {\n    rawText = $json.output;\n  }\n} catch(e) {\n  console.log('Parse error:', e.message);\n  rawText = '';\n}\n\nconst cleaned = rawText.replace(/^```json\\n?/, '').replace(/\\n?```$/, '').trim();\n\nlet parsed;\ntry {\n  parsed = JSON.parse(cleaned);\n} catch(e) {\n  parsed = { content: rawText, keyword: '', slug: '', meta_description: '' };\n}\n\nreturn {\n  json: {\n    title: title,\n    content: parsed.content || '',\n    keyword: parsed.keyword || '',\n    slug: parsed.slug || '',\n    meta_description: parsed.meta_description || ''\n  }\n};\n"
+      },
+      "id": "5f9fdd88e02f487285d5e5be3d1c0149",
+      "name": "Parse Article Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_SHEET_ID",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_NAME",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_NAME",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "عنوان مقاله": "={{ $json.title }}",
+            "متن مقاله": "={{ $json.content }}",
+            "کلمه کلیدی": "={{ $json.keyword }}",
+            "slug": "={{ $json.slug }}",
+            "توضیحات متا": "={{ $json.meta_description }}",
+            "row_number": "={{ $('Read Content Queue').item.json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "عنوان مقاله",
+              "displayName": "عنوان مقاله",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "متن مقاله",
+              "displayName": "متن مقاله",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "کلمه کلیدی",
+              "displayName": "کلمه کلیدی",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "slug",
+              "displayName": "slug",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "توضیحات متا",
+              "displayName": "توضیحات متا",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "تایید درج مقاله",
+              "displayName": "تایید درج مقاله",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4d2ea0993e524548957d8f093a4348b5",
+      "name": "Save SEO Metadata",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"https://YOUR_WORDPRESS_SITE.example/wp-json/wp/v2/media\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Disposition",
+              "value": "={{ \"attachment; filename=\" + $(\"Parse Article Draft\").item.json.slug + \".jpg\" }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "image/jpeg"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "3fa2f59cb80c41b49e2278e822da4dbc",
+      "name": "Upload Featured Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1392,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_SHEET_ID",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_NAME",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_NAME",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Read Content Queue').item.json.row_number }}",
+            "تایید درج مقاله": "done"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "عنوان مقاله",
+              "displayName": "عنوان مقاله",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "متن مقاله",
+              "displayName": "متن مقاله",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "کلمه کلیدی",
+              "displayName": "کلمه کلیدی",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "slug",
+              "displayName": "slug",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "توضیحات متا",
+              "displayName": "توضیحات متا",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "تایید درج مقاله",
+              "displayName": "تایید درج مقاله",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "درج در لینکدین",
+              "displayName": "درج در لینکدین",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "درج در تلگرام",
+              "displayName": "درج در تلگرام",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "0951caf0b3ae493b87a75610a54055ca",
+      "name": "Record Publishing Status",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1968,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "title": "={{ $(\"Parse Article Draft\").item.json.title }}",
+        "additionalFields": {
+          "content": "={{ $(\"Parse Article Draft\").item.json.content }}",
+          "slug": "={{ $(\"Parse Article Draft\").item.json.slug }}",
+          "status": "draft",
+          "categories": [
+            1028
+          ]
+        }
+      },
+      "id": "c785c461e89e40b9b89e38e674c58919",
+      "name": "Publish WordPress Article",
+      "type": "n8n-nodes-base.wordpress",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"https://YOUR_WORDPRESS_SITE.example/wp-json/wp/v2/posts/\" + $json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"meta\": { \"_yoast_wpseo_focuskw\": $(\"Parse Article Draft\").item.json.keyword, \"_yoast_wpseo_metadesc\": $(\"Parse Article Draft\").item.json.meta_description } } }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "4478510598c84c51a1c3e9163982f4d5",
+      "name": "Write Yoast SEO Metadata",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1760,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ \"https://YOUR_WORDPRESS_SITE.example/wp-json/wp/v2/posts/\" + $('Publish WordPress Article').item.json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"featured_media\": $json.id } }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "58801146df40433aae9826a7af8aacd3",
+      "name": "Attach Featured Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1584,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash-image",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash-image"
+        },
+        "prompt": "={{ \"Generate a professional and modern image for the article: \" + $('Parse Article Draft').item.json.title + \" - realistic photography, high quality, without any text on it\" }}",
+        "options": {}
+      },
+      "id": "5d3bbb11744e4eb286ae7839232d7abe",
+      "name": "Generate Featured Image with Gemini",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "cachedResultName": "GPT-4O-MINI",
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "شما متخصص تولید محتوای جذاب برای شبکه‌های اجتماعی هستید. یک خلاصه کوتاه (150-200 کلمه) و جذاب از مقاله تهیه کنید."
+            },
+            {
+              "content": "={{ \"عنوان مقاله: \" + $('Parse Article Draft').item.json.title + \"\\n\\nمحتوای مقاله:\\n\" + $('Parse Article Draft').item.json.content + \"\\n\\nیک خلاصه جذاب و جالب از این مقاله برای شبکه‌های اجتماعی بنویس.\" }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 1000
+        }
+      },
+      "id": "4abdf0b72e51490ab6c35d430ef89d34",
+      "name": "Generate Social Summary",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        2080,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "postAs": "organization",
+        "organization": "4789854",
+        "text": "={{ $json.output[0].content[0].text }}",
+        "shareMediaCategory": "ARTICLE",
+        "additionalFields": {}
+      },
+      "id": "2d116843477841c6a709b61c3e530226",
+      "name": "Publish to LinkedIn",
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        2448,
+        -48
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHANNEL_ID_OR_USERNAME",
+        "text": "={{ $json.output[0].content[0].text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "0e9df983415c40e6a905791d033268ae",
+      "name": "Send Telegram Article",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2448,
+        192
+      ],
+      "webhookId": "09cd0257-4621-4f13-82d3-907a86803caa"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "b77b8e9b3ed3428690a2e1f85f0a87e6",
+      "name": "Merge Social Publishing Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2688,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_SHEET_ID",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_NAME",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_NAME",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Read Content Queue').item.json.row_number }}",
+            "درج در لینکدین": "done",
+            "درج در تلگرام": "done"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "عنوان مقاله",
+              "displayName": "عنوان مقاله",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "متن مقاله",
+              "displayName": "متن مقاله",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "کلمه کلیدی",
+              "displayName": "کلمه کلیدی",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "slug",
+              "displayName": "slug",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "توضیحات متا",
+              "displayName": "توضیحات متا",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "تایید درج مقاله",
+              "displayName": "تایید درج مقاله",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "درج در لینکدین",
+              "displayName": "درج در لینکدین",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "درج در تلگرام",
+              "displayName": "درج در تلگرام",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "658ecf0ff720480fa5d23fb7fd034a63",
+      "name": "Update Content Queue",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2960,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHANNEL_ID_OR_USERNAME",
+        "text": "={{ $json.output[0].content[0].text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a84e3c27805149c0a87389d0b59a700d",
+      "name": "Send Telegram Summary",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2448,
+        432
+      ],
+      "webhookId": "09cd0257-4621-4f13-82d3-907a86803caa"
+    }
+  ],
+  "connections": {
+    "Read Content Queue": {
+      "main": [
+        [
+          {
+            "node": "Draft Article with OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Article with OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Parse Article Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach Featured Image": {
+      "main": [
+        [
+          {
+            "node": "Write Yoast SEO Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Featured Image": {
+      "main": [
+        [
+          {
+            "node": "Attach Featured Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Featured Image with Gemini": {
+      "main": [
+        [
+          {
+            "node": "Upload Featured Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Social Publishing Results": {
+      "main": [
+        [
+          {
+            "node": "Update Content Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram Article": {
+      "main": [
+        [
+          {
+            "node": "Merge Social Publishing Results",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Write Yoast SEO Metadata": {
+      "main": [
+        [
+          {
+            "node": "Record Publishing Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Social Summary": {
+      "main": [
+        [
+          {
+            "node": "Publish to LinkedIn",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Telegram Article",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Telegram Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Publishing Status": {
+      "main": [
+        [
+          {
+            "node": "Generate Social Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save SEO Metadata": {
+      "main": [
+        [
+          {
+            "node": "Publish WordPress Article",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Article Draft": {
+      "main": [
+        [
+          {
+            "node": "Save SEO Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram Summary": {
+      "main": [
+        [
+          {
+            "node": "Merge Social Publishing Results",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Publish to LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Merge Social Publishing Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish WordPress Article": {
+      "main": [
+        [
+          {
+            "node": "Generate Featured Image with Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Schedule": {
+      "main": [
+        [
+          {
+            "node": "Read Content Queue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "nodeGroups": []
+}

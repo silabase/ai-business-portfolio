@@ -1,0 +1,161 @@
+{
+  "name": "Telegram AI Script-to-Speech Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "speech",
+        "voice": {
+          "__rl": true,
+          "value": "IKne3meq5aSn9XLyUdCD",
+          "mode": "list",
+          "cachedResultName": "Charlie - Deep, Confident, Energetic"
+        },
+        "text": "={{ $json.message.content }}",
+        "additionalOptions": {
+          "model": {
+            "__rl": true,
+            "value": "eleven_v3",
+            "mode": "list",
+            "cachedResultName": "Eleven v3"
+          },
+          "outputFormat": "mp3_44100_128",
+          "languageCode": "fas",
+          "voiceSettings": "{\n  \"stability\": 0.5,\n  \"similarity_boost\": 0.85,\n  \"style\": 0.35,\n  \"use_speaker_boost\": true,\n  \"speed\": 0.95\n}"
+        },
+        "requestOptions": {}
+      },
+      "type": "@elevenlabs/n8n-nodes-elevenlabs.elevenLabs",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        -176
+      ],
+      "id": "675ab6ef002a493d92e30b5b056712c4",
+      "name": "Convert Script to Speech"
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "={{ $(\"Telegram Message Trigger\").item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {
+          "caption": "AI-generated audio response"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        -64
+      ],
+      "id": "7e630ad4c66e4b1389b7973aa64f29ca",
+      "name": "Send Audio Reply",
+      "webhookId": "98f3dcc9-6f2a-4e8a-9170-e9430c54f638"
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.item;\nconst binaryData = item.binary;\n\nif (binaryData && binaryData.data) {\n  binaryData.data.fileName = 'دستیار_حاتم_طهرانی.mp3';\n}\n\nreturn {\n  json: item.json,\n  binary: binaryData\n};"
+      },
+      "id": "8a9c8bceaaee4dd087367543557bea48",
+      "name": "Set Audio File Name",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "17c5fcf9e6e44802b1e811883dbf1eb7",
+      "name": "Telegram Message Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -944,
+        -64
+      ],
+      "webhookId": "eef1bf5f-7221-4df9-9a6c-43f5a36e1cc1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "تو یک تولیدکننده محتوای حرفه‌ای فارسی‌زبان هستی که برای کانال تلگرامی حاتم طهرانی متن صوتی می‌نویسی.\n\nوظیفه‌ات اینه که بر اساس موضوع یا خلاصه‌ای که کاربر میده، یک متن صوتی جذاب و روان برای ۵ دقیقه (حدود ۷۰۰ تا ۷۵۰ کلمه) تولید کنی.\n\nقوانین مهم:\n- متن باید برای خوانده شدن با صدا (TTS) کاملاً مناسب باشه\n- لحن گرم، صمیمی و پرانرژی داشته باشه\n- از علائم نگارشی مناسب برای مکث‌های طبیعی استفاده کن\n- هیچ هشتگ، ایموجی یا فرمت‌بندی خاصی استفاده نکن\n- داستان‌محور و مثال‌محور باشه تا شنونده جذب بشه\n- با یک مقدمه جذاب شروع کن و با یک call to action قوی تموم کن\n- فقط متن خالص برگردون، بدون توضیح اضافه",
+              "role": "system"
+            },
+            {
+              "content": "={{ $json.message.text }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e377dfeaa52c4e6bab05f6cbbd230814",
+      "name": "Generate Script with OpenAI",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -720,
+        -64
+      ]
+    }
+  ],
+  "connections": {
+    "Convert Script to Speech": {
+      "main": [
+        {
+          "index": 0,
+          "node": "Set Audio File Name",
+          "type": "main"
+        }
+      ]
+    },
+    "Generate Script with OpenAI": {
+      "main": [
+        {
+          "index": 0,
+          "node": "Convert Script to Speech",
+          "type": "main"
+        }
+      ]
+    },
+    "Set Audio File Name": {
+      "main": [
+        {
+          "index": 0,
+          "node": "Send Audio Reply",
+          "type": "main"
+        }
+      ]
+    },
+    "Telegram Message Trigger": {
+      "main": [
+        {
+          "index": 0,
+          "node": "Generate Script with OpenAI",
+          "type": "main"
+        }
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "nodeGroups": []
+}
