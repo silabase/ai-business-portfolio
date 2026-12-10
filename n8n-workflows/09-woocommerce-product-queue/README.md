@@ -10,6 +10,14 @@ An n8n workflow that checks a Google Sheets product queue every minute, creates 
 
 The workflow reads rows where `product_status` is `pending`. After WooCommerce creates a product, the row is updated to `created`.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: Google Sheets to WooCommerce Product Queue | نمای متحرک دو‌زبانه: Google Sheets to WooCommerce Product Queue](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Flow
 
 ```mermaid
