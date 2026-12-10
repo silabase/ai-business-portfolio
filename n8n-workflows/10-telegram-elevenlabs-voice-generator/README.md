@@ -2,6 +2,14 @@
 
 An n8n Telegram bot that turns a user's message into a short AI-generated script, converts the script into speech with ElevenLabs, and sends the audio file back to the same chat.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: Telegram AI Script-to-Speech Assistant | نمای متحرک دو‌زبانه: Telegram AI Script-to-Speech Assistant](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Flow
 
 ```mermaid
