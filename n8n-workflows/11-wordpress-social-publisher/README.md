@@ -12,6 +12,14 @@ A daily n8n content workflow that reads a topic queue from Google Sheets, drafts
 - Publishes the social summary to LinkedIn and a configurable Telegram channel/chat.
 - Updates the content queue with the publishing outcome.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: Scheduled WordPress & Social Media Publisher | نمای متحرک دو‌زبانه: Scheduled WordPress & Social Media Publisher](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Flow
 
 ```mermaid
