@@ -12,6 +12,14 @@ An n8n workflow that accepts a clothing photo in Telegram, sends it to an extern
 
 The input image is sent to the external image-generation provider. Do not use photos without the subject's permission.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: AI Virtual Try-On Assistant for Telegram | نمای متحرک دو‌زبانه: AI Virtual Try-On Assistant for Telegram](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Flow
 
 ```mermaid
