@@ -2,6 +2,14 @@
 
 Send a YouTube URL to a Telegram bot to retrieve its transcript, generate a Persian summary and key takeaways, and receive the result in the same chat.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: YouTube Video Summarizer Bot for Telegram | نمای متحرک دو‌زبانه: YouTube Video Summarizer Bot for Telegram](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Workflow
 Telegram Trigger → URL validation and video ID extraction → Supadata transcript API → transcript cleanup and length cap → OpenAI Persian summary → formatted Telegram reply.
 
