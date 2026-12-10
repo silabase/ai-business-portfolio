@@ -1,0 +1,225 @@
+{
+  "name": "Google Sheets to Telegram Broadcast Automation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        -16
+      ],
+      "id": "8c1dbdfeb553476a9185301ec0d672f7",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_SHEET_ID",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_NAME",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_NAME",
+          "cachedResultUrl": ""
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -208,
+        -16
+      ],
+      "id": "fcc509c6dbe2456e8827d7fa68ccafc2",
+      "name": "Read Broadcast Queue"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "YOUR_GOOGLE_SHEET_ID",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_NAME",
+          "mode": "list",
+          "cachedResultName": "YOUR_SHEET_NAME",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $(\"Read Broadcast Queue\").item.json.row_number }}",
+            "delivery_status": "sent"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "required": true,
+              "canBeUsedToMatch": true,
+              "displayName": "telegram_chat_id",
+              "defaultMatch": false,
+              "id": "telegram_chat_id",
+              "removed": true,
+              "display": true,
+              "type": "string"
+            },
+            {
+              "required": true,
+              "canBeUsedToMatch": true,
+              "displayName": "text",
+              "defaultMatch": false,
+              "id": "text",
+              "removed": true,
+              "display": true,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "id": "delivery_status",
+              "displayName": "delivery_status",
+              "type": "string",
+              "required": false,
+              "defaultMatch": false,
+              "display": true
+            },
+            {
+              "canBeUsedToMatch": true,
+              "id": "row_number",
+              "displayName": "row_number",
+              "type": "number",
+              "required": false,
+              "defaultMatch": true,
+              "display": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        -16
+      ],
+      "id": "7941c6a262ca40258bc78a55d083e627",
+      "name": "Mark Message as Sent"
+    },
+    {
+      "id": "ad0c3868ce2843619762753cde1a5336",
+      "name": "Already Sent?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9b874b4a-5750-4e33-be9f-11ba25318576",
+              "leftValue": "={{ $json.delivery_status }}",
+              "rightValue": "sent",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      }
+    },
+    {
+      "id": "dd6b1d754433402eb99dcf55fc402c14",
+      "name": "Send Telegram Message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $json.telegram_chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Send Telegram Message": {
+      "main": [
+        {
+          "type": "main",
+          "index": 0,
+          "node": "Mark Message as Sent"
+        }
+      ]
+    },
+    "Already Sent?": {
+      "main": [
+        [],
+        [
+          {
+            "type": "main",
+            "index": 0,
+            "node": "Send Telegram Message"
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        {
+          "type": "main",
+          "index": 0,
+          "node": "Read Broadcast Queue"
+        }
+      ]
+    },
+    "Read Broadcast Queue": {
+      "main": [
+        {
+          "type": "main",
+          "index": 0,
+          "node": "Already Sent?"
+        }
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "nodeGroups": []
+}
