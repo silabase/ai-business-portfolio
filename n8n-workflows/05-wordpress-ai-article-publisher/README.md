@@ -12,6 +12,14 @@ A form-driven n8n workflow that turns a structured article brief into an SEO-rea
 
 The workflow creates a draft for editorial review; it does not automatically publish a live article.
 
+## Motion overview | نمای متحرک
+
+![Bilingual animated overview: AI-Assisted WordPress Article Drafting & Publishing | نمای متحرک دو‌زبانه: AI-Assisted WordPress Article Drafting & Publishing](motion-overview.gif)
+
+**English:** This animated diagram summarizes the main stages of the workflow.
+
+**فارسی:** این نمای متحرک، مراحل اصلی گردش‌کار را به‌صورت خلاصه نشان می‌دهد.
+
 ## Flow
 
 ```mermaid
